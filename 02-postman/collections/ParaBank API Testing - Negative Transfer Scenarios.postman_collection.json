@@ -1,0 +1,390 @@
+{
+  "info": {
+    "_postman_id": "32ff3e9b-1e57-45bc-98b8-c7ef9019f6b6",
+    "name": "ParaBank API Testing - Negative Transfer Scenarios",
+    "description": "Run after the functional flow using the same environment. Each test asserts that the API rejects the invalid transfer. Capture actual status and response body in the results table; do not assume the expected behavior occurred.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "20615639",
+    "_collection_link": "https://go.postman.co/collection/20615639-32ff3e9b-1e57-45bc-98b8-c7ef9019f6b6?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "NEG-01 - Zero amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response time is under 3 seconds\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});const responseText = pm.response.text().toLowerCase();",
+              "const rejected = pm.response.code < 200 || pm.response.code >= 300 ||",
+              "    /error|invalid|insufficient|not found|required|failed|cannot|unable|exception/.test(responseText);",
+              "pm.test(\"Invalid transfer is rejected by the API\", function () {",
+              "    pm.expect(rejected, \"API accepted or did not clearly reject the invalid transfer\").to.equal(true);",
+              "});",
+              "pm.test(\"Response is captured for the negative-test evidence table\", function () {",
+              "    pm.expect(pm.response.code).to.be.a(\"number\");",
+              "});",
+              "pm.environment.set(\"lastNegativeStatus\", String(pm.response.code));",
+              "pm.environment.set(\"lastNegativeResponse\", pm.response.text().slice(0, 1000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "A zero-value transfer should be rejected; no balances should change."
+      },
+      "response": []
+    },
+    {
+      "name": "NEG-02 - Negative amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response time is under 3 seconds\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});const responseText = pm.response.text().toLowerCase();",
+              "const rejected = pm.response.code < 200 || pm.response.code >= 300 ||",
+              "    /error|invalid|insufficient|not found|required|failed|cannot|unable|exception/.test(responseText);",
+              "pm.test(\"Invalid transfer is rejected by the API\", function () {",
+              "    pm.expect(rejected, \"API accepted or did not clearly reject the invalid transfer\").to.equal(true);",
+              "});",
+              "pm.test(\"Response is captured for the negative-test evidence table\", function () {",
+              "    pm.expect(pm.response.code).to.be.a(\"number\");",
+              "});",
+              "pm.environment.set(\"lastNegativeStatus\", String(pm.response.code));",
+              "pm.environment.set(\"lastNegativeResponse\", pm.response.text().slice(0, 1000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=-10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "-10"
+            }
+          ]
+        },
+        "description": "A negative-value transfer should be rejected; no balances should change."
+      },
+      "response": []
+    },
+    {
+      "name": "NEG-03 - Non-numeric amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response time is under 3 seconds\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});const responseText = pm.response.text().toLowerCase();",
+              "const rejected = pm.response.code < 200 || pm.response.code >= 300 ||",
+              "    /error|invalid|insufficient|not found|required|failed|cannot|unable|exception/.test(responseText);",
+              "pm.test(\"Invalid transfer is rejected by the API\", function () {",
+              "    pm.expect(rejected, \"API accepted or did not clearly reject the invalid transfer\").to.equal(true);",
+              "});",
+              "pm.test(\"Response is captured for the negative-test evidence table\", function () {",
+              "    pm.expect(pm.response.code).to.be.a(\"number\");",
+              "});",
+              "pm.environment.set(\"lastNegativeStatus\", String(pm.response.code));",
+              "pm.environment.set(\"lastNegativeResponse\", pm.response.text().slice(0, 1000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "abc"
+            }
+          ]
+        },
+        "description": "A non-numeric amount should be rejected with a client-side validation response."
+      },
+      "response": []
+    },
+    {
+      "name": "NEG-04 - Non-existent destination account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response time is under 3 seconds\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});const responseText = pm.response.text().toLowerCase();",
+              "const rejected = pm.response.code < 200 || pm.response.code >= 300 ||",
+              "    /error|invalid|insufficient|not found|required|failed|cannot|unable|exception/.test(responseText);",
+              "pm.test(\"Invalid transfer is rejected by the API\", function () {",
+              "    pm.expect(rejected, \"API accepted or did not clearly reject the invalid transfer\").to.equal(true);",
+              "});",
+              "pm.test(\"Response is captured for the negative-test evidence table\", function () {",
+              "    pm.expect(pm.response.code).to.be.a(\"number\");",
+              "});",
+              "pm.environment.set(\"lastNegativeStatus\", String(pm.response.code));",
+              "pm.environment.set(\"lastNegativeResponse\", pm.response.text().slice(0, 1000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{invalidAccountId}}&amount=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{invalidAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "1"
+            }
+          ]
+        },
+        "description": "A transfer to an account ID that does not exist should be rejected."
+      },
+      "response": []
+    },
+    {
+      "name": "NEG-05 - Amount greater than source balance",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "const balance = Number(pm.environment.get(\"sourceBalanceAfter\") || pm.environment.get(\"sourceBalanceBefore\"));",
+              "pm.environment.set(\"overBalanceAmount\", String(balance + 1000000));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response time is under 3 seconds\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});const responseText = pm.response.text().toLowerCase();",
+              "const rejected = pm.response.code < 200 || pm.response.code >= 300 ||",
+              "    /error|invalid|insufficient|not found|required|failed|cannot|unable|exception/.test(responseText);",
+              "pm.test(\"Invalid transfer is rejected by the API\", function () {",
+              "    pm.expect(rejected, \"API accepted or did not clearly reject the invalid transfer\").to.equal(true);",
+              "});",
+              "pm.test(\"Response is captured for the negative-test evidence table\", function () {",
+              "    pm.expect(pm.response.code).to.be.a(\"number\");",
+              "});",
+              "pm.environment.set(\"lastNegativeStatus\", String(pm.response.code));",
+              "pm.environment.set(\"lastNegativeResponse\", pm.response.text().slice(0, 1000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount={{overBalanceAmount}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "{{overBalanceAmount}}"
+            }
+          ]
+        },
+        "description": "A transfer exceeding the available source balance should be rejected."
+      },
+      "response": []
+    },
+    {
+      "name": "NEG-06 - Missing amount parameter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response time is under 3 seconds\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});const responseText = pm.response.text().toLowerCase();",
+              "const rejected = pm.response.code < 200 || pm.response.code >= 300 ||",
+              "    /error|invalid|insufficient|not found|required|failed|cannot|unable|exception/.test(responseText);",
+              "pm.test(\"Invalid transfer is rejected by the API\", function () {",
+              "    pm.expect(rejected, \"API accepted or did not clearly reject the invalid transfer\").to.equal(true);",
+              "});",
+              "pm.test(\"Response is captured for the negative-test evidence table\", function () {",
+              "    pm.expect(pm.response.code).to.be.a(\"number\");",
+              "});",
+              "pm.environment.set(\"lastNegativeStatus\", String(pm.response.code));",
+              "pm.environment.set(\"lastNegativeResponse\", pm.response.text().slice(0, 1000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "A request missing the amount parameter should be rejected."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://parabank.parasoft.com/parabank/services/bank"
+    }
+  ]
+}
