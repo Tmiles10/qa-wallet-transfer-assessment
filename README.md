@@ -1,63 +1,91 @@
 # QA Wallet Transfer Assessment
 
-QA assessment artefacts for a Naira wallet-to-bank transfer feature.
+A QA assessment of a Naira mobile-wallet-to-bank transfer feature. This repository is being assembled in stages; files marked **to be added** are not yet committed.
 
-## Repository contents
+## Feature rules in scope
 
-| Section | Artefact | Status |
-|---|---|---|
-| 01 – Test analysis | [Transfer feature QA interview assessment](01-test-analysis/Transfer_Feature_QA_Interview_Assessment.docx) | Included |
-| 02 – API testing | [Functional transfer-flow Postman collection](02-postman/ParaBank_API_Testing_Functional_Transfer_Flow.postman_collection.json) | Included |
-| 02 – API testing | [Negative transfer Postman collection](02-postman/ParaBank_API_Testing_Negative_Transfer_Scenarios.postman_collection.json) | Included |
-| 03 – Detailed test cases | [Eight detailed test cases](03-detailed-test-cases/Transfer_Feature_8_Detailed_Test_Cases.xlsx) | Included |
-| 04 – Evidence | Postman run and time-tracker screenshots | To be added |
-
-## Feature rules covered
-
-- Transfer amount: ₦100 minimum and ₦1,000,000 maximum per transfer.
-- Daily transfer limits: Tier 1 ₦50,000; Tier 2 ₦200,000; Tier 3 ₦5,000,000.
-- Transfer fee: ₦25 for amounts up to and including ₦5,000; ₦50 above ₦5,000.
-- Wallet balance must cover the transfer amount plus fee.
-- Beneficiary confirmation and a valid four-digit transaction PIN are required.
+- Per-transfer amount: ₦100 minimum and ₦1,000,000 maximum.
+- Daily sent limits: Tier 1 ₦50,000; Tier 2 ₦200,000; Tier 3 ₦5,000,000.
+- Fee: ₦25 for transfers up to and including ₦5,000; ₦50 above ₦5,000.
+- Wallet balance must cover principal plus fee.
+- Beneficiary confirmation and a four-digit transaction PIN are required.
 - Three incorrect PIN attempts trigger a 24-hour transfer lock.
-- Bank timeouts should produce a Pending state, with a later failure resulting in a reversal.
-- A customer must not transfer to their own account.
-- Retrying a transfer must not create duplicate debits.
+- Bank timeouts should remain Pending until the outcome is known; failed transfers should be reversed.
+- Own-account transfers must be blocked.
+- Retrying the same transfer must not create duplicate debits.
 
-## Running the Postman collections
+## Repository structure
 
-The collections target the ParaBank demo API and are intended to be run in this order:
+```text
+qa-wallet-transfer-assessment/
+├── README.md
+├── 01-test-analysis/          # Word assessment document — to be added
+├── 02-postman/
+│   ├── collections/           # Postman collection exports — to be added
+│   ├── environments/          # Sanitised environment export — to be added
+│   └── run-evidence/          # Runner output/evidence — to be added
+├── 03-detailed-test-cases/    # Excel test-case workbook — to be added
+└── evidence/
+    ├── time-tracker/          # Clockify screenshot — to be added
+    └── postman-negative-run/  # Negative run screenshot — to be added
+```
 
-1. Import the functional transfer-flow collection.
-2. Configure a local Postman environment with the required `baseUrl`, `username`, `password`, `fromAccountId`, and `toAccountId` variables.
-3. Run the functional flow to establish the test accounts and baseline state.
-4. Import and run the negative transfer scenarios using the same environment.
-5. Review each request's test results and response details.
+## Negative Postman run evidence
 
-The environment export is intentionally not included in this initial repository snapshot. Add a sanitised environment export after checking it for credentials, access tokens, account data, and other sensitive values. Do not commit real passwords, tokens, or personal financial information to this public repository.
+The captured run summary shows:
 
-## Execution evidence and results
+| Metric | Result |
+|---|---:|
+| Total tests | 18 |
+| Passed | 15 |
+| Failed | 3 |
+| Skipped | 0 |
+| Errors | 0 |
+| Duration | 4.871 seconds |
+| Average response time | 603 ms |
 
-The negative Postman run was reported as 18 tests executed: 15 passed and 3 failed, with zero execution errors. The failures should be investigated and documented; they are retained as test findings rather than represented as successful checks. The Postman runner screenshot is pending upload.
+The three failed assertions were for zero amount, negative amount, and an amount greater than the source balance. In the captured run, these requests received HTTP 200 and failed the assertion that the invalid transfer should be rejected. This is a test finding to investigate against the API contract; it should not be described as a confirmed defect in the target wallet product without validating the demo API's expected behaviour.
 
-The time-tracker screenshot was reported as showing approximately 3 hours of recorded work (3 hours and 56 seconds). The original screenshot is pending upload, so this duration is a provisional transcription and should be checked against the evidence image when added.
+## Time tracking
+
+The Clockify screenshot records **03:00:56** for the captured work period (3 hours, 56 seconds). The screenshot will be placed in `evidence/time-tracker/`.
+
+## Running the Postman checks
+
+1. Import the relevant collection JSON files from `02-postman/collections/`.
+2. Import a sanitised environment JSON from `02-postman/environments/`.
+3. Populate required variables with demo/test values.
+4. Run the functional flow before the negative scenarios when the collection setup requires it.
+5. Review the Collection Runner summary and individual request/response assertions.
+6. Save run evidence under `02-postman/run-evidence/`.
+
+Never commit real credentials, access tokens, or personal financial information. Use placeholders in any public environment export.
+
+## Test approach and highest risks
+
+The analysis uses boundary-value analysis, equivalence partitioning, negative testing, state-transition testing, concurrency testing, and API-level verification.
+
+Highest-risk areas:
+1. Duplicate debit or idempotency failure.
+2. Incorrect Pending-to-Success/Failed transitions and reversal handling.
+3. Race conditions affecting wallet balance and KYC daily limits.
 
 ## Assumptions and limitations
 
 - ParaBank is a demo banking API, not a production Nigerian wallet or interbank transfer service.
-- The demo API does not necessarily implement every business rule in the wallet-transfer assessment. Where the demo system cannot model a requirement (for example, KYC tiers, fees, PIN lockout, idempotency or delayed bank callbacks), the requirement is documented as a test design expectation rather than claimed as verified behaviour.
-- Test results reflect the execution evidence available at the time of assessment.
-- The assessment analysis and detailed test cases are design artefacts; they do not imply that every scenario was executed.
+- The demo API may not implement all business rules in the target feature. Where it cannot model a rule, record it as a design expectation rather than claiming it was executed.
+- Daily-limit consumption/reset rules, fee-refund policy, and treatment of pending transfers require product-owner clarification where not explicit.
+- A passing API assertion alone does not prove correct ledger settlement; reconcile the transfer record, wallet ledger, fee, and reversal where those records are accessible.
+- The analysis document and test-case workbook are deliverables to be added; this README does not claim every designed scenario has been executed.
 
-## Remaining items to add
+## Remaining work
 
-- Sanitised Postman environment JSON.
-- Postman negative-run screenshot.
-- Time-tracker screenshot.
-- Any additional section documents or evidence required by the assessment brief.
+- Add the Word assessment document.
+- Add both Postman collection JSON exports and a sanitised environment export.
+- Add the Excel detailed test-case workbook.
+- Add the Clockify and Postman negative-run screenshots.
+- Add any remaining section-specific documents/evidence required by the assessment brief.
 
-## Suggested local run
+## Public-repository security
 
-Use Postman Desktop or Postman Web with the Desktop Agent. Import the two collection JSON files and configure the environment variables listed above. Run the functional flow before the negative scenarios.
-
----
+This repository is public. Use fictional/demo data only. Remove or replace secrets, bearer tokens, passwords, personal identifiers, and real bank details before committing files.
