@@ -1,0 +1,9 @@
+# Local secrets and machine-specific files
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/
+node_modules/
